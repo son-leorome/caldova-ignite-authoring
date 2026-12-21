@@ -37,7 +37,7 @@ jobs:
         with:
           app-name: ${{ fromJSON(vars.CALDOVA_DEPLOYMENT).appName }}
           package: ${{ runner.temp }}/caldova.zip
-      - name: Verify health and catalog
+      - name: Verify health, catalog and product search
         env:
           APP_URL: ${{ fromJSON(vars.CALDOVA_DEPLOYMENT).appUrl }}
         run: |
@@ -45,3 +45,5 @@ jobs:
             jq -e '.status == "ok" and .service == "caldova-retail-ops"'
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 "$APP_URL/api/search?page=1" |
             jq -e '.products | length > 0'
+          curl --fail --silent --show-error "$APP_URL/api/search/by-name?name=jacket" |
+            jq -e '.totalCount > 0 and (.products | length > 0) and all(.products[]; .name | test("jacket"; "i"))'
