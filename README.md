@@ -1,5 +1,9 @@
 # Caldova Retail Ops: self-guided Ignite lab
 
+> This fork includes the exercise 7 repair. To study the original failure, compare
+> [the starting version](https://github.com/son-leorome/caldova-ignite-authoring/tree/264f2a02027d53a9c0e9a1dc9fabf50ca5c928c4)
+> with `main`. The original exercise instructions below describe the starting version.
+
 Caldova Retail Co. designs and sells gear for trail, camp, and everyday
 adventure. This repository is the storefront and lightweight operations
 dashboard our team uses to browse the product catalog, search for items,
@@ -74,8 +78,8 @@ Product-name search is deliberately broken. Leave it broken until exercise 7.
 ### How the fork deploys
 
 After your initial deployment, **Deploy Caldova** runs when you merge to
-your fork's `main`. It publishes the app and checks health and catalog
-browsing; it does not reprovision Azure resources. Azure trusts a short-lived
+your fork's `main`. It publishes the app and checks health, catalog browsing
+and matching results for `jacket`. Infrastructure stays in place. Azure trusts a short-lived
 GitHub token from your fork's `main` only, with deploy permission on the lab app.
 You can also run the workflow manually under **Actions**, but you don't need
 to run it before starting the lab. The initial `azd up` deploys locally; GitHub

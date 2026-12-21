@@ -75,35 +75,27 @@ public class CatalogService
         return (_liveCatalog.Count, pageItems);
     }
 
-    private SearchIndexWave GetActiveSearchIndexWave()
+    private SearchIndexWave? GetActiveSearchIndexWave()
     {
         var asOfSetting = Configuration["Catalog:AsOfDate"];
         var asOf = !string.IsNullOrWhiteSpace(asOfSetting) && DateTime.TryParse(asOfSetting, out var parsed)
             ? parsed
             : DateTime.UtcNow;
 
-        // Pick the most recent wave whose effective date has arrived. If a
-        // future wave's effective date has been reached by an incorrectly
-        // forward-dated Catalog__AsOfDate, its search index becomes
-        // "active" even though it hasn't been built yet.
+        // Staged waves can reach their effective date before their index is built.
         return _searchIndexWaves
-            .Where(w => w.EffectiveDate <= asOf)
-            .OrderByDescending(w => w.EffectiveDate)
-            .First();
+            .Where(w => w.EffectiveDate <= asOf && w.Products != null)
+            .MaxBy(w => w.EffectiveDate);
     }
 
     /// <summary>
-    /// Search by product name against the active search index wave. Direct
-    /// property access on a null Products list throws a genuine
-    /// NullReferenceException when a staged wave's search index hasn't been
-    /// built yet - the realistic failure mode when Catalog__AsOfDate is
-    /// mistakenly pointed at a future wave.
+    /// Search the latest ready index, or the live catalog if none is ready.
     /// </summary>
     public (string IndexLabel, int TotalCount, List<CatalogProduct> Products) SearchByName(string nameQuery, int page, int pageSize)
     {
         var wave = GetActiveSearchIndexWave();
 
-        var matches = wave.Products
+        var matches = (wave?.Products ?? _liveCatalog)
             .Where(p => p.Name.Contains(nameQuery, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
@@ -112,6 +104,6 @@ public class CatalogService
             .Take(pageSize)
             .ToList();
 
-        return (wave.Label, matches.Count, pageItems);
+        return (wave?.Label ?? "Live catalog", matches.Count, pageItems);
     }
 }
