@@ -32,7 +32,7 @@ public class SearchService
     public object SearchByName(string? nameQuery, string? pageParameter)
     {
         var page = string.IsNullOrEmpty(pageParameter) ? 1 : int.Parse(pageParameter);
-        var query = nameQuery ?? "";
+        var query = nameQuery?.Trim() ?? "";
 
         var (indexLabel, totalCount, pageItems) = _catalog.SearchByName(query, page, PageSize);
 

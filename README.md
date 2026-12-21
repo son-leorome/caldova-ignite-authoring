@@ -404,3 +404,13 @@ This lab was created by **Puneet Gupta** (Principal Software Engineer) and
 We'd love to hear how you're using Azure SRE Agent. If you're planning to
 adopt it or would like guidance on setting it up for your own environment,
 please reach out to us on LinkedIn. We're happy to help you get started.
+
+### Repeat the staged release on this fork
+
+1. Push the candidate to `staging`. Its Azure identity can deploy only to the staging app. Use a pull request from `staging` to `main`.
+2. Open **Actions → Deploy Caldova → Deploy staging**. Check the app health, catalog, ordinary search and a search for `jacket` with two spaces on each side. Both searches should find matching products.
+3. Inspect the candidate and the test evidence. In **Review deployments**, approve or reject `production-review`. Approval permits the merge. It does not send traffic or deploy code by itself.
+4. Merge the tested PR into `main`. The push starts the production job using the original Azure identity. Check the deployment, repeat both searches and compare the two sites' `/release.txt` values. These identify the source tree. Each job builds its own ZIP.
+5. To undo a production release, revert the change through staging and review again. Switching a simulated cohort back to blue does not undo a production deployment.
+
+The staging app shares the existing Windows plan. Provision it separately with `infra/staging.bicep` using the existing plan name and the fork's OIDC subject for `refs/heads/staging`. Configure `CALDOVA_STAGING` with the same shape as `CALDOVA_DEPLOYMENT`, using the staging app, URL and dedicated identity. The review environment requires a named reviewer. This single-account lab allows self-review. Use an independent reviewer for a real separation of duties.

@@ -1,12 +1,13 @@
 param webAppName string
 param githubSubject string
+param identityPrefix string = 'caldova-github'
 
 resource web 'Microsoft.Web/sites@2024-11-01' existing = {
   name: webAppName
 }
 
 resource deployer 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'caldova-github-${uniqueString(resourceGroup().id)}'
+  name: '${identityPrefix}-${uniqueString(resourceGroup().id)}'
   location: resourceGroup().location
 }
 
